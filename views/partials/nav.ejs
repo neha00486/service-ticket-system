@@ -1,0 +1,14 @@
+<nav class="navbar">
+    <div class="nav-brand">ServiceDesk</div>
+    <div class="nav-links">
+        <% if (typeof user !=='undefined' && user) { %>
+            <span style="align-self: center; margin-right: 1rem; color: var(--text-secondary);">Welcome, <%=
+                    user.username %></span>
+            <a href="/auth/logout" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.8rem;">Logout</a>
+            <% } else { %>
+                <a href="/auth/login" style="color: var(--text-primary);">Login</a>
+                <a href="/auth/register" class="btn btn-secondary"
+                    style="padding: 0.5rem 1rem; font-size: 0.8rem; margin-left: 1rem;">Register</a>
+                <% } %>
+    </div>
+</nav>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head') %>
+</head>
+
+<body>
+    <%- include('partials/nav') %>
+
+        <div class="container animate-entry">
+            <h1
+                style="margin-bottom: 2rem; font-weight: 800; font-size: 2.5rem; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Admin Dashboard</h1>
+
+            <!-- Stats -->
+            <div class="dashboard-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+                <div class="glass-card stat-card">
+                    <div class="stat-label">Total Tickets</div>
+                    <div class="stat-value">
+                        <%= stats.total %>
+                    </div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-label">Open</div>
+                    <div class="stat-value" style="color: #60a5fa;">
+                        <%= stats.open %>
+                    </div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-label">In Progress</div>
+                    <div class="stat-value" style="color: #fbbf24;">
+                        <%= stats.inProgress %>
+                    </div>
+                </div>
+                <div class="glass-card stat-card">
+                    <div class="stat-label">Resolved</div>
+                    <div class="stat-value" style="color: #34d399;">
+                        <%= stats.resolved %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="glass-card" style="margin-bottom: 3rem;">
+                <h3 style="margin-bottom: 1rem;">Ticket Analytics</h3>
+                <div class="chart-container">
+                    <canvas id="ticketChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Ticket Management -->
+            <div class="glass-card">
+                <h3 style="margin-bottom: 1.5rem;">All Support Tickets</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Title</th>
+                                <th>Current Status</th>
+                                <th>Priority</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% tickets.forEach(ticket=> { %>
+                                <tr>
+                                    <td>
+                                        <div style="font-weight: 600;">
+                                            <%= ticket.creator ? ticket.creator.username : 'Unknown' %>
+                                        </div>
+                                        <div style="font-size: 0.8rem; color: var(--text-secondary);">#<%= ticket.id %>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div style="font-weight: 600;">
+                                            <%= ticket.title %>
+                                        </div>
+                                        <div
+                                            style="font-size: 0.8rem; color: var(--text-secondary); max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                            <%= ticket.description %>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="status-badge status-<%= ticket.status.toLowerCase().replace(' ', '') %>">
+                                            <%= ticket.status %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <%= ticket.priority %>
+                                    </td>
+                                    <td>
+                                        <form action="/tickets/update/<%= ticket.id %>" method="POST"
+                                            style="display: flex; gap: 0.5rem;">
+                                            <select name="status"
+                                                style="padding: 0.4rem; font-size: 0.8rem; width: auto;"
+                                                onchange="this.form.submit()">
+                                                <option value="Open" <%=ticket.status==='Open' ? 'selected' : '' %>>Open
+                                                </option>
+                                                <option value="In Progress" <%=ticket.status==='In Progress'
+                                                    ? 'selected' : '' %>>In Progress</option>
+                                                <option value="Resolved" <%=ticket.status==='Resolved' ? 'selected' : ''
+                                                    %>>Resolved</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const ctx = document.getElementById('ticketChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Open', 'In Progress', 'Resolved'],
+                    datasets: [{
+                        data: [<%= stats.open %>, <%= stats.inProgress %>, <%= stats.resolved %>],
+                        backgroundColor: [
+                            'rgba(96, 165, 250, 0.6)',
+                            'rgba(251, 191, 36, 0.6)',
+                            'rgba(52, 211, 153, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(96, 165, 250, 1)',
+                            'rgba(251, 191, 36, 1)',
+                            'rgba(52, 211, 153, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <%- include('partials/head') %>
+</head>
+
+<body>
+    <%- include('partials/nav') %>
+
+        <div class="container animate-entry">
+            <h1
+                style="margin-bottom: 2rem; font-weight: 800; font-size: 2.5rem; background: linear-gradient(to right, #fff, #94a3b8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                My Support Tickets</h1>
+
+            <div class="dashboard-grid">
+                <!-- Create Ticket -->
+                <div class="glass-card">
+                    <h3
+                        style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">
+                        Create New Ticket</h3>
+                    <form action="/tickets/create" method="POST">
+                        <div class="form-group">
+                            <label>Issue Title</label>
+                            <input type="text" name="title" placeholder="Brief summary of the issue" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" rows="4" placeholder="Detailed description..."
+                                required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority</label>
+                            <select name="priority">
+                                <option value="Low">Low</option>
+                                <option value="Medium" selected>Medium</option>
+                                <option value="High">High</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn" style="width: 100%;">Submit Ticket</button>
+                    </form>
+                </div>
+
+                <!-- Ticket List -->
+                <div class="glass-card" style="grid-column: span 1 /* Force 1 unless customized */; min-width: 0;">
+                    <h3 style="margin-bottom: 1.5rem;">Ticket History</h3>
+                    <% if (tickets.length===0) { %>
+                        <p style="color: var(--text-secondary); text-align: center; padding: 2rem;">No tickets found.
+                            Create one to get started!</p>
+                        <% } else { %>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Title</th>
+                                            <th>Status</th>
+                                            <th>Priority</th>
+                                            <th>Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% tickets.forEach(ticket=> { %>
+                                            <tr>
+                                                <td>#<%= ticket.id %>
+                                                </td>
+                                                <td>
+                                                    <div style="font-weight: 600;">
+                                                        <%= ticket.title %>
+                                                    </div>
+                                                    <div
+                                                        style="font-size: 0.8rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">
+                                                        <%= ticket.description %>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <span
+                                                        class="status-badge status-<%= ticket.status.toLowerCase().replace(' ', '') %>">
+                                                        <%= ticket.status %>
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <%= ticket.priority %>
+                                                </td>
+                                                <td>
+                                                    <%= new Date(ticket.createdAt).toLocaleDateString() %>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <% } %>
+                </div>
+            </div>
+        </div>
+</body>
+
+</html>
